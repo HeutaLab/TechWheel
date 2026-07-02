@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechWheel — Cold Call Wheel</title>
+<style>
+  :root{
+    --bg-deep:#121214;
+    --bg-panel:#1b1b26;
+    --bg-panel-2:#22222f;
+    --bg-panel-3:#2a2a3a;
+    --line:#33334a;
+    --cyan:#00e5ff;
+    --magenta:#ff2e9a;
+    --lime:#b6ff00;
+    --amber:#ffb800;
+    --violet:#7b2ff7;
+    --blue:#3d5afe;
+    --yellow:#ffea00;
+    --green:#39ff14;
+    --text:#f5f5fa;
+    --text-dim:#9797ae;
+    --text-faint:#5c5c72;
+    --font-display:'Poppins','Lexend','Ubuntu','Segoe UI',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono','Fira Code',ui-monospace,'Courier New',monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(123,47,247,0.16), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(0,229,255,0.12), transparent 45%),
+      var(--bg-deep);
+    color:var(--text);
+    font-family:var(--font-display);
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+  }
+
+  ::selection{background:var(--yellow);color:#121214;}
+
+  :focus-visible{
+    outline:2px solid var(--green);
+    outline-offset:2px;
+    border-radius:4px;
+  }
+
+  button{
+    font-family:var(--font-display);
+    cursor:pointer;
+    border:none;
+  }
+
+  /* ---------- Header ---------- */
+  .app-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:14px 22px;
+    background:linear-gradient(180deg, var(--bg-panel-2), var(--bg-panel));
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+
+  .brand{
+    font-weight:800;
+    font-size:20px;
+    letter-spacing:0.5px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .brand .b-tech{color:var(--cyan);}
+  .brand .b-wheel{color:var(--magenta);}
+  .brand-dot{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 8px var(--green);
+    flex-shrink:0;
+  }
+
+  .header-mid{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--font-mono);
+    background:var(--bg-panel-3);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:8px 18px;
+    font-size:14px;
+  }
+  .header-mid b{color:var(--yellow); font-size:16px;}
+  .header-mid .sep{color:var(--text-faint);}
+
+  .clock-widget{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--cyan);
+    background:var(--bg-panel-3);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 14px;
+    letter-spacing:0.5px;
+    white-space:nowrap;
+  }
+
+  /* ---------- Layout ---------- */
+  .app-shell{
+    flex:1;
+    display:grid;
+    grid-template-columns:300px 1fr;
+    gap:0;
+    min-height:0;
+  }
+
+  @media (max-width:880px){
+    .app-shell{grid-template-columns:1fr;}
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    background:var(--bg-panel);
+    border-right:1px solid var(--line);
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    overflow-y:auto;
+  }
+  @media (max-width:880px){
+    .sidebar{border-right:none;border-top:1px solid var(--line); order:2;}
+  }
+
+  .field-label{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1.2px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+  }
+
+  select#classSelect{
+    width:100%;
+    background:var(--bg-panel-3);
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:14px;
+    font-family:var(--font-display);
+  }
+
+  .class-select-row{
+    display:flex;
+    gap:6px;
+  }
+  .class-select-row select{flex:1; min-width:0;}
+  .remove-class-btn{
+    flex-shrink:0;
+    width:38px;
+    background:var(--bg-panel-3);
+    border:1px solid var(--line);
+    border-radius:8px;
+    color:var(--text-faint);
+    font-size:14px;
+  }
+  .remove-class-btn:hover:not(:disabled){
+    color:var(--magenta);
+    border-color:var(--magenta);
+  }
+  .remove-class-btn:disabled{opacity:0.35; cursor:not-allowed;}
+
+  .addclass-card{
+    background:var(--bg-panel-2);
+    border:2px solid var(--violet);
+    border-radius:18px;
+    padding:30px 32px;
+    width:90vw;
+    max-width:420px;
+    box-shadow:0 0 50px rgba(123,47,247,0.35);
+    transform:scale(0.85);
+    transition:transform 0.25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .modal-overlay.visible .addclass-card{transform:scale(1);}
+  .addclass-title{
+    font-size:19px;
+    font-weight:800;
+    color:var(--violet);
+    text-shadow:0 0 14px rgba(123,47,247,0.6);
+    margin-bottom:18px;
+  }
+  .addclass-card input[type=text]{
+    width:100%;
+    background:var(--bg-panel-3);
+    border:1px solid var(--line);
+    border-radius:8px;
+    color:var(--text);
+    font-family:var(--font-display);
+    font-size:14px;
+    padding:10px 12px;
+  }
+  .addclass-card textarea{
+    width:100%;
+    min-height:120px;
+    background:var(--bg-panel-3);
+    border:1px solid var(--line);
+    border-radius:8px;
+    color:var(--text);
+    font-family:var(--font-mono);
+    font-size:12px;
+    padding:10px 12px;
+    resize:vertical;
+  }
+  .addclass-error{
+    color:var(--magenta);
+    font-size:12px;
+    margin-top:10px;
+  }
+  .addclass-actions{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+  }
+  .addclass-actions button{
+    flex:1;
+    padding:11px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.4px;
+  }
+  #cancelAddClassBtn{
+    background:var(--bg-panel-3);
+    color:var(--text-dim);
+    border:1px solid var(--line);
+  }
+  #cancelAddClassBtn:hover{color:var(--text); border-color:var(--text-dim);}
+  #confirmAddClassBtn{
+    background:var(--violet);
+    color:var(--text);
+    border:none;
+  }
+  #confirmAddClassBtn:hover{filter:brightness(1.15);}
+
+  .roster-panel{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  .roster-head{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .roster-head span{
+    text-transform:none;
+    font-weight:400;
+    color:var(--text-faint);
+    letter-spacing:0;
+  }
+  .roster-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .roster-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:6px 8px;
+    border-radius:6px;
+    font-size:13px;
+    background:var(--bg-panel-3);
+    border:1px solid transparent;
+  }
+  .roster-item label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    flex:1;
+    min-width:0;
+  }
+  .roster-item input[type=checkbox]{
+    accent-color:var(--green);
+    width:15px;height:15px;
+    flex-shrink:0;
+  }
+  .roster-name{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .roster-item.is-called label{
+    opacity:0.55;
+  }
+  .roster-item.is-called .roster-name{
+    text-decoration:line-through;
+  }
+  .roster-item.is-absent:not(.is-called) label{
+    opacity:0.45;
+    font-style:italic;
+  }
+  .roster-status{
+    font-family:var(--font-mono);
+    font-size:9px;
+    letter-spacing:0.5px;
+    color:var(--text-faint);
+    flex-shrink:0;
+    min-width:38px;
+    text-align:right;
+  }
+  .roster-item.is-called .roster-status{color:var(--amber);}
+
+  .roster-legend{
+    font-size:10px;
+    color:var(--text-faint);
+    margin-bottom:8px;
+    margin-top:-4px;
+  }
+
+  .techlead-wrap{
+    position:relative;
+    flex-shrink:0;
+    display:flex;
+  }
+  .techlead-btn{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text-faint);
+    width:24px;
+    height:24px;
+    border-radius:6px;
+    font-size:12px;
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    padding:0;
+    transition:all 0.15s ease;
+  }
+  .techlead-btn:hover{
+    border-color:var(--yellow);
+    color:var(--yellow);
+  }
+  .techlead-btn.active{
+    background:rgba(255,234,0,0.16);
+    border-color:var(--yellow);
+    color:var(--yellow);
+    box-shadow:0 0 8px rgba(255,234,0,0.55);
+  }
+  .techlead-badge{
+    position:absolute;
+    top:-7px;
+    right:-7px;
+    min-width:15px;
+    height:15px;
+    padding:0 3px;
+    border-radius:999px;
+    background:var(--yellow);
+    color:#0b1020;
+    font-family:var(--font-mono);
+    font-size:9px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 0 6px rgba(255,234,0,0.7);
+    border:none;
+    cursor:pointer;
+    transition:transform 0.12s ease, background 0.12s ease;
+  }
+  .techlead-badge:hover{
+    background:var(--magenta);
+    transform:scale(1.15);
+  }
+  .roster-item.is-techlead{
+    border-color:rgba(255,234,0,0.55);
+    background:linear-gradient(90deg, rgba(255,234,0,0.10), var(--bg-panel-3) 70%);
+  }
+
+  .hall-trigger-btn{
+    width:100%;
+    background:var(--bg-panel-3);
+    border:1px solid var(--line);
+    color:var(--yellow);
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:0.4px;
+    padding:10px;
+    border-radius:8px;
+  }
+  .hall-trigger-btn:hover{
+    border-color:var(--yellow);
+    box-shadow:0 0 10px rgba(255,234,0,0.3);
+  }
+
+  .sidebar-actions{
+    display:flex;
+    gap:8px;
+  }
+  .sidebar-actions button{
+    flex:1;
+    background:var(--bg-panel-3);
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px 6px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.4px;
+  }
+  .sidebar-actions button:hover:not(:disabled){
+    color:var(--text);
+    border-color:var(--cyan);
+  }
+  .sidebar-actions button:disabled{opacity:0.35; cursor:not-allowed;}
+
+  /* ---------- Wheel stage ---------- */
+  .wheel-stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    padding:36px 20px;
+    position:relative;
+  }
+
+  .wheel-shell{
+    position:relative;
+    width:min(70vh, 460px);
+    max-width:92vw;
+    aspect-ratio:1/1;
+  }
+
+  .wheel-glow-ring{
+    position:absolute;
+    inset:-14px;
+    border-radius:50%;
+    background:conic-gradient(from 0deg, var(--cyan), var(--magenta), var(--lime), var(--amber), var(--violet), var(--blue), var(--cyan));
+    filter:blur(18px);
+    opacity:0.45;
+    animation:ringSpin 12s linear infinite;
+    z-index:0;
+  }
+  @keyframes ringSpin{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+  }
+
+  .wheel-rotor{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    z-index:1;
+    will-change:transform;
+  }
+  .wheel-rotor canvas{
+    width:100%;
+    height:100%;
+    display:block;
+    border-radius:50%;
+    box-shadow:0 0 0 6px var(--bg-panel-2), 0 0 40px rgba(0,0,0,0.5);
+  }
+
+  .pointer{
+    position:absolute;
+    top:-8px;
+    left:50%;
+    transform:translateX(-50%);
+    width:0;height:0;
+    border-left:17px solid transparent;
+    border-right:17px solid transparent;
+    border-top:32px solid var(--yellow);
+    filter:drop-shadow(0 0 10px var(--yellow));
+    z-index:5;
+    transform-origin:50% 0%;
+  }
+  .pointer.pop{
+    animation:pointerPop 0.6s cubic-bezier(.36,1.65,.4,1);
+  }
+  @keyframes pointerPop{
+    0%{transform:translateX(-50%) scale(1);}
+    40%{transform:translateX(-50%) scale(1.35);}
+    65%{transform:translateX(-50%) scale(0.9);}
+    100%{transform:translateX(-50%) scale(1);}
+  }
+
+  .spin-btn{
+    background:linear-gradient(135deg, var(--magenta), var(--violet));
+    color:var(--text);
+    font-weight:800;
+    font-size:20px;
+    letter-spacing:2px;
+    padding:16px 56px;
+    border-radius:999px;
+    box-shadow:0 0 24px rgba(255,46,154,0.45), 0 6px 0 rgba(0,0,0,0.35);
+    transition:transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .spin-btn:hover:not(:disabled){transform:translateY(-2px);}
+  .spin-btn:active:not(:disabled){transform:translateY(1px); box-shadow:0 0 24px rgba(255,46,154,0.45), 0 2px 0 rgba(0,0,0,0.35);}
+  .spin-btn:disabled{
+    background:var(--bg-panel-3);
+    color:var(--text-faint);
+    box-shadow:none;
+    cursor:not-allowed;
+  }
+
+  .wheel-controls{
+    display:flex;
+    gap:10px;
+  }
+  .wheel-controls button{
+    background:var(--bg-panel-2);
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:9px 18px;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.5px;
+  }
+  .wheel-controls button:hover:not(:disabled){color:var(--text); border-color:var(--lime);}
+  .wheel-controls button:disabled{opacity:0.35; cursor:not-allowed;}
+
+  .empty-hint{
+    color:var(--text-faint);
+    font-size:13px;
+    text-align:center;
+    max-width:320px;
+  }
+
+  /* ---------- Modals ---------- */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(6,6,10,0.78);
+    backdrop-filter:blur(3px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.2s ease;
+  }
+  .modal-overlay.visible{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .winner-card{
+    --card-color:#00e5ff;
+    background:var(--bg-panel-2);
+    border:2px solid var(--card-color);
+    border-radius:20px;
+    padding:44px 56px;
+    text-align:center;
+    box-shadow:0 0 60px var(--card-color);
+    transform:scale(0.85);
+    transition:transform 0.25s cubic-bezier(.34,1.56,.64,1);
+    max-width:90vw;
+  }
+  .modal-overlay.visible .winner-card{transform:scale(1);}
+
+  .winner-label{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:3px;
+    color:var(--text-dim);
+    margin-bottom:10px;
+  }
+  .winner-name{
+    font-size:clamp(32px, 7vw, 56px);
+    font-weight:800;
+    color:var(--card-color);
+    text-shadow:0 0 24px var(--card-color);
+    word-break:break-word;
+    margin-bottom:26px;
+  }
+  .continue-btn{
+    background:var(--card-color);
+    color:#0b1020;
+    font-weight:800;
+    letter-spacing:1px;
+    padding:12px 32px;
+    border-radius:999px;
+    font-size:14px;
+  }
+  .continue-btn:hover{filter:brightness(1.1);}
+
+  .complete-card{
+    background:var(--bg-panel-2);
+    border:2px solid var(--green);
+    border-radius:20px;
+    padding:44px 56px;
+    text-align:center;
+    box-shadow:0 0 60px rgba(57,255,20,0.4);
+    transform:scale(0.85);
+    transition:transform 0.25s cubic-bezier(.34,1.56,.64,1);
+    max-width:90vw;
+  }
+  .modal-overlay.visible .complete-card{transform:scale(1);}
+  .complete-title{
+    font-size:clamp(24px,5vw,34px);
+    font-weight:800;
+    color:var(--green);
+    text-shadow:0 0 20px var(--green);
+    margin-bottom:12px;
+  }
+  .complete-sub{
+    color:var(--text-dim);
+    font-size:14px;
+    margin-bottom:26px;
+  }
+  .complete-card button{
+    background:var(--green);
+    color:#0b1020;
+    font-weight:800;
+    letter-spacing:1px;
+    padding:12px 32px;
+    border-radius:999px;
+    font-size:14px;
+  }
+
+  .hall-card{
+    background:var(--bg-panel-2);
+    border:2px solid var(--yellow);
+    border-radius:20px;
+    padding:32px 34px;
+    width:90vw;
+    max-width:400px;
+    max-height:80vh;
+    overflow-y:auto;
+    box-shadow:0 0 60px rgba(255,234,0,0.35);
+    transform:scale(0.85);
+    transition:transform 0.25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .modal-overlay.visible .hall-card{transform:scale(1);}
+  .hall-title{
+    font-size:22px;
+    font-weight:800;
+    color:var(--yellow);
+    text-shadow:0 0 16px var(--yellow);
+    margin-bottom:4px;
+  }
+  .hall-sub{
+    font-size:12px;
+    color:var(--text-dim);
+    margin-bottom:18px;
+  }
+  .hall-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .hall-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--bg-panel-3);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 14px;
+  }
+  .hall-rank{
+    font-family:var(--font-mono);
+    font-weight:800;
+    font-size:13px;
+    color:var(--text-dim);
+    width:24px;
+    text-align:center;
+    flex-shrink:0;
+  }
+  .hall-row.rank-1{border-color:var(--yellow); box-shadow:0 0 14px rgba(255,234,0,0.35);}
+  .hall-row.rank-1 .hall-rank{color:var(--yellow);}
+  .hall-row.rank-2 .hall-rank{color:var(--cyan);}
+  .hall-row.rank-3 .hall-rank{color:var(--amber);}
+  .hall-name{
+    flex:1;
+    font-weight:600;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .hall-count{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--yellow);
+    font-weight:700;
+    flex-shrink:0;
+  }
+  .hall-empty{
+    color:var(--text-faint);
+    font-size:13px;
+    text-align:center;
+    padding:18px 4px;
+  }
+  #closeHallBtn{
+    margin-top:20px;
+    width:100%;
+    background:var(--bg-panel-3);
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:10px;
+    font-weight:700;
+    font-size:13px;
+  }
+  #closeHallBtn:hover{color:var(--text); border-color:var(--yellow);}
+
+  .confirm-card{
+    background:var(--bg-panel-2);
+    border:2px solid var(--cyan);
+    border-radius:18px;
+    padding:30px 32px;
+    width:90vw;
+    max-width:380px;
+    box-shadow:0 0 50px rgba(0,229,255,0.3);
+    transform:scale(0.85);
+    transition:transform 0.25s cubic-bezier(.34,1.56,.64,1);
+    text-align:center;
+  }
+  .modal-overlay.visible .confirm-card{transform:scale(1);}
+  .confirm-message{
+    font-size:15px;
+    color:var(--text);
+    line-height:1.5;
+    margin-bottom:22px;
+  }
+  .confirm-actions{
+    display:flex;
+    gap:10px;
+  }
+  .confirm-actions button{
+    flex:1;
+    padding:11px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.4px;
+  }
+  #confirmCancelBtn{
+    background:var(--bg-panel-3);
+    color:var(--text-dim);
+    border:1px solid var(--line);
+  }
+  #confirmCancelBtn:hover{color:var(--text); border-color:var(--text-dim);}
+  #confirmOkBtn{
+    background:var(--cyan);
+    color:#0b1020;
+    border:none;
+  }
+  #confirmOkBtn:hover{filter:brightness(1.1);}
+
+  .hidden{display:none !important;}
+
+  /* ---------- Confetti ---------- */
+  .confetti-layer{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:60;
+  }
+  .confetti-piece{
+    position:absolute;
+    top:-20px;
+    width:9px;
+    height:14px;
+    opacity:0.9;
+    animation:confettiFall linear forwards;
+  }
+  @keyframes confettiFall{
+    to{
+      transform:translateY(110vh) rotate(540deg);
+      opacity:0.2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .wheel-glow-ring{animation:none;}
+    .pointer.pop{animation:none;}
+    .winner-card,.complete-card,.hall-card,.confirm-card,.addclass-card{transition:none;}
+    .confetti-piece{animation:none; display:none;}
+  }
+</style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="b-tech">TECH</span><span class="b-wheel">WHEEL</span>
+    </div>
+    <div class="header-mid">
+      <b id="remainingCount">0</b><span class="sep">/</span><span id="totalCount">0</span>
+      <span class="sep">·</span> REMAINING
+    </div>
+    <div class="clock-widget" id="clockWidget">—</div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="field-label" style="margin-bottom:6px;">Class</div>
+        <div class="class-select-row">
+          <select id="classSelect"></select>
+          <button id="removeClassBtn" type="button" class="remove-class-btn" title="Remove this class">🗑</button>
+        </div>
+      </div>
+
+      <div class="roster-panel">
+        <div class="roster-head">Roster <span>(uncheck = mark absent)</span></div>
+        <div class="roster-legend">⚡ awards a mark · tap the count to remove one</div>
+        <ul class="roster-list" id="rosterList"></ul>
+      </div>
+
+      <button id="hallOfFameBtn" type="button" class="hall-trigger-btn">🏆 View Hall of Fame</button>
+
+      <div class="sidebar-actions">
+        <button id="resetClassBtn" type="button">Reset Class</button>
+        <button id="undoBtn" type="button" disabled>Undo Last</button>
+      </div>
+    </aside>
+
+    <div class="wheel-stage">
+      <div class="wheel-shell">
+        <div class="wheel-glow-ring"></div>
+        <div class="wheel-rotor" id="wheelRotor">
+          <canvas id="wheelCanvas"></canvas>
+        </div>
+        <div class="pointer" id="pointer"></div>
+      </div>
+
+      <button class="spin-btn" id="spinBtn" type="button">SPIN</button>
+
+      <div class="wheel-controls">
+        <span class="empty-hint" id="emptyHint" style="display:none;">No eligible students — check the roster or reset the class.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="winnerModal">
+    <div class="winner-card" id="winnerCard">
+      <div class="winner-label">CALLED ON</div>
+      <div class="winner-name" id="winnerName">Name</div>
+      <button class="continue-btn" id="continueBtn" type="button">Continue</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="completeModal">
+    <div class="complete-card">
+      <div class="complete-title">Everyone's been called!</div>
+      <div class="complete-sub">All eligible students in this class have had a turn.</div>
+      <button id="newRoundBtn" type="button">Start New Round</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="hallModal">
+    <div class="hall-card">
+      <div class="hall-title">🏆 Hall of Fame</div>
+      <div class="hall-sub">Ranked by Potential Tech Leader marks</div>
+      <ol class="hall-list" id="hallList"></ol>
+      <button id="closeHallBtn" type="button">Close</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirmModal">
+    <div class="confirm-card">
+      <div class="confirm-message" id="confirmMessage">Are you sure?</div>
+      <div class="confirm-actions">
+        <button id="confirmCancelBtn" type="button">Cancel</button>
+        <button id="confirmOkBtn" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="addClassModal">
+    <div class="addclass-card">
+      <div class="addclass-title">+ Add a Class</div>
+      <div class="field-label" style="margin-bottom:6px;">Class name</div>
+      <input type="text" id="newClassName" placeholder="e.g. Year 6 Robotics" maxlength="60">
+      <div class="field-label" style="margin:16px 0 6px;">Students (one per line)</div>
+      <textarea id="newClassStudents" placeholder="Aiko&#10;Liam&#10;Priya&#10;…"></textarea>
+      <div class="addclass-error hidden" id="addClassError"></div>
+      <div class="addclass-actions">
+        <button id="cancelAddClassBtn" type="button">Cancel</button>
+        <button id="confirmAddClassBtn" type="button">Add Class</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti-layer" id="confettiLayer"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= Dummy class data (replace with your own rosters) ================= */
+  const CLASS_DATA = [
+    { name:"Homeroom 6A", students:["Aiko","Liam","Priya","Noah","Somchai","Mia","Kenji","Zara","Ethan","Layla","Wei","Grace","Arjun","Chloe","Haruto","Nadia","Ravi","Sofia","Kai","Ines"] },
+    { name:"Homeroom 6B", students:["Yuki","Daniel","Anaya","Felix","Mei","Theo","Sana","Milo","Freya","Jian","Omar","Nina","Bao","Iris","Rohan","Luna","Tama","Ayesha","Elias","Dara"] },
+    { name:"Year 6 Filmmaking Crew", students:["Kiri","Vera","Josef","Lani","Anya","Rio","Suri","Amir","Malia","Eli"] },
+    { name:"Media Literacy Club", students:["Tavita","Hana","Cyrus","Marisol","Bilal","Ngozi","Tomás","Yara","Declan","Suki","Pieter","Aditi"] }
+  ];
+
+  const PALETTE = [
+    { bg:"#00e5ff", text:"#0b1020" }, // cyan
+    { bg:"#ff2e9a", text:"#0b1020" }, // magenta
+    { bg:"#b6ff00", text:"#0b1020" }, // lime
+    { bg:"#ffb800", text:"#0b1020" }, // amber
+    { bg:"#7b2ff7", text:"#f5f5fa" }, // violet
+    { bg:"#3d5afe", text:"#f5f5fa" }  // blue
+  ];
+  const CANVAS_FONT_STACK = "'Poppins','Lexend','Ubuntu',sans-serif";
+
+  /* ================= State ================= */
+  let state = {
+    roster: [],       // [{name, present, called}]
+    spinning: false,
+    history: [],       // names called, for undo
+    lastPoolSnapshot: [] // pool + colors used for the spin currently in the winner modal
+  };
+
+  let audioCtx = null;
+  let tickTimers = [];
+
+  /* ================= DOM refs ================= */
+  const classSelect   = document.getElementById('classSelect');
+  const removeClassBtn= document.getElementById('removeClassBtn');
+  const rosterList     = document.getElementById('rosterList');
+  const resetClassBtn = document.getElementById('resetClassBtn');
+  const undoBtn        = document.getElementById('undoBtn');
+  const spinBtn         = document.getElementById('spinBtn');
+  const emptyHint      = document.getElementById('emptyHint');
+  const wheelRotor      = document.getElementById('wheelRotor');
+  const wheelCanvas    = document.getElementById('wheelCanvas');
+  const pointerEl        = document.getElementById('pointer');
+  const remainingCountEl= document.getElementById('remainingCount');
+  const totalCountEl    = document.getElementById('totalCount');
+  const clockWidget     = document.getElementById('clockWidget');
+  const winnerModal    = document.getElementById('winnerModal');
+  const winnerCard      = document.getElementById('winnerCard');
+  const winnerName      = document.getElementById('winnerName');
+  const continueBtn    = document.getElementById('continueBtn');
+  const completeModal  = document.getElementById('completeModal');
+  const newRoundBtn    = document.getElementById('newRoundBtn');
+  const confettiLayer  = document.getElementById('confettiLayer');
+  const hallOfFameBtn  = document.getElementById('hallOfFameBtn');
+  const hallModal       = document.getElementById('hallModal');
+  const hallList          = document.getElementById('hallList');
+  const closeHallBtn    = document.getElementById('closeHallBtn');
+  const confirmModal     = document.getElementById('confirmModal');
+  const confirmMessage   = document.getElementById('confirmMessage');
+  const confirmOkBtn     = document.getElementById('confirmOkBtn');
+  const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+  const addClassModal      = document.getElementById('addClassModal');
+  const newClassName       = document.getElementById('newClassName');
+  const newClassStudents   = document.getElementById('newClassStudents');
+  const addClassError      = document.getElementById('addClassError');
+  const cancelAddClassBtn  = document.getElementById('cancelAddClassBtn');
+  const confirmAddClassBtn = document.getElementById('confirmAddClassBtn');
+
+  /* ================= Class select population ================= */
+  function populateClassSelect(){
+    classSelect.innerHTML = "";
+    CLASS_DATA.forEach((c, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = c.name + " (" + c.students.length + ")";
+      classSelect.appendChild(opt);
+    });
+    const addOpt = document.createElement('option');
+    addOpt.value = '__add__';
+    addOpt.textContent = '+ Add Class…';
+    classSelect.appendChild(addOpt);
+  }
+
+  /* ================= In-app confirm/notice (native confirm()/alert() are
+     blocked in this sandboxed preview, so we roll our own) ================= */
+  function showConfirm(message, onConfirm, onCancel, opts){
+    opts = opts || {};
+    confirmMessage.textContent = message;
+    confirmCancelBtn.style.display = opts.noticeOnly ? 'none' : '';
+    confirmOkBtn.textContent = opts.noticeOnly ? 'OK' : 'Confirm';
+    confirmModal.classList.add('visible');
+
+    function cleanup(){
+      confirmModal.classList.remove('visible');
+      confirmOkBtn.removeEventListener('click', okHandler);
+      confirmCancelBtn.removeEventListener('click', cancelHandler);
+    }
+    function okHandler(){ cleanup(); if(onConfirm) onConfirm(); }
+    function cancelHandler(){ cleanup(); if(onCancel) onCancel(); }
+
+    confirmOkBtn.addEventListener('click', okHandler);
+    confirmCancelBtn.addEventListener('click', cancelHandler);
+  }
+
+  function showNotice(message){
+    showConfirm(message, null, null, { noticeOnly:true });
+  }
+
+  function applyClassLoad(index){
+    const cls = CLASS_DATA[index];
+    state.currentIndex = index;
+    state.roster = cls.students.map(n => ({ name:n, present:true, called:false, techLeadCount:0 }));
+    state.history = [];
+    renderAll();
+  }
+
+  function loadClass(index){
+    const hasProgress = state.roster.some(s => s.called);
+    if(hasProgress){
+      showConfirm(
+        "Switching classes will clear the current round's progress. Continue?",
+        () => applyClassLoad(index),
+        () => { classSelect.value = state.currentIndex; }
+      );
+      return;
+    }
+    applyClassLoad(index);
+  }
+
+  classSelect.addEventListener('change', () => {
+    if(classSelect.value === '__add__'){
+      openAddClassModal();
+      return;
+    }
+    loadClass(parseInt(classSelect.value, 10));
+  });
+
+  /* ---- Add Class ---- */
+  function openAddClassModal(){
+    newClassName.value = '';
+    newClassStudents.value = '';
+    addClassError.classList.add('hidden');
+    classSelect.value = state.currentIndex;
+    addClassModal.classList.add('visible');
+    setTimeout(() => newClassName.focus(), 60);
+  }
+
+  cancelAddClassBtn.addEventListener('click', () => {
+    addClassModal.classList.remove('visible');
+  });
+
+  confirmAddClassBtn.addEventListener('click', () => {
+    const name = newClassName.value.trim();
+    const lines = newClassStudents.value.split("\n").map(s => s.trim()).filter(Boolean);
+
+    if(!name){
+      addClassError.textContent = 'Give the class a name.';
+      addClassError.classList.remove('hidden');
+      return;
+    }
+    if(lines.length === 0){
+      addClassError.textContent = 'Add at least one student name (one per line).';
+      addClassError.classList.remove('hidden');
+      return;
+    }
+
+    CLASS_DATA.push({ name:name, students:lines });
+    const newIndex = CLASS_DATA.length - 1;
+    addClassModal.classList.remove('visible');
+    populateClassSelect();
+    classSelect.value = newIndex;
+    applyClassLoad(newIndex);
+  });
+
+  /* ---- Remove Class ---- */
+  removeClassBtn.addEventListener('click', () => {
+    if(CLASS_DATA.length <= 1){
+      showNotice("You need at least one class to keep the wheel working.");
+      return;
+    }
+    const idx = state.currentIndex;
+    const name = CLASS_DATA[idx].name;
+    showConfirm('Remove "' + name + '" from the class list? This can\u2019t be undone.', () => {
+      CLASS_DATA.splice(idx, 1);
+      const nextIndex = Math.min(idx, CLASS_DATA.length - 1);
+      populateClassSelect();
+      classSelect.value = nextIndex;
+      applyClassLoad(nextIndex);
+    });
+  });
+
+  /* ================= Roster rendering ================= */
+  function renderRoster(){
+    rosterList.innerHTML = "";
+    state.roster.forEach((s, idx) => {
+      const li = document.createElement('li');
+      li.className = 'roster-item'
+        + (s.called ? ' is-called' : '')
+        + (!s.present && !s.called ? ' is-absent' : '')
+        + (s.techLeadCount > 0 ? ' is-techlead' : '');
+
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = s.present;
+      cb.disabled = s.called || state.spinning;
+      cb.dataset.idx = idx;
+      cb.className = 'present-check';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'roster-name';
+      nameSpan.textContent = s.name;
+
+      label.appendChild(cb);
+      label.appendChild(nameSpan);
+
+      const techWrap = document.createElement('span');
+      techWrap.className = 'techlead-wrap';
+
+      const techBtn = document.createElement('button');
+      techBtn.type = 'button';
+      techBtn.className = 'techlead-btn' + (s.techLeadCount > 0 ? ' active' : '');
+      techBtn.dataset.idx = idx;
+      techBtn.dataset.action = 'add';
+      techBtn.setAttribute('aria-pressed', s.techLeadCount > 0 ? 'true' : 'false');
+      techBtn.title = s.techLeadCount > 0 ? 'Award another Tech Leader mark' : 'Mark as Potential Tech Leader';
+      techBtn.textContent = '⚡';
+      techWrap.appendChild(techBtn);
+
+      if(s.techLeadCount > 0){
+        const badge = document.createElement('button');
+        badge.type = 'button';
+        badge.className = 'techlead-badge';
+        badge.dataset.idx = idx;
+        badge.dataset.action = 'remove';
+        badge.title = 'Remove one mark (undo an error)';
+        badge.textContent = s.techLeadCount > 99 ? '99+' : s.techLeadCount;
+        techWrap.appendChild(badge);
+      }
+
+      const status = document.createElement('span');
+      status.className = 'roster-status';
+      status.textContent = s.called ? 'CALLED' : (s.present ? '' : 'ABSENT');
+
+      li.appendChild(label);
+      li.appendChild(techWrap);
+      li.appendChild(status);
+      rosterList.appendChild(li);
+    });
+  }
+
+  rosterList.addEventListener('change', (e) => {
+    if(!e.target.classList.contains('present-check')) return;
+    const idx = parseInt(e.target.dataset.idx, 10);
+    state.roster[idx].present = e.target.checked;
+    renderRoster();
+    updateCounters();
+    if(!state.spinning) drawWheel(getPool());
+    updateSpinAvailability();
+  });
+
+  rosterList.addEventListener('click', (e) => {
+    const target = e.target.closest('.techlead-btn, .techlead-badge');
+    if(!target) return;
+    const idx = parseInt(target.dataset.idx, 10);
+    const s = state.roster[idx];
+    if(target.dataset.action === 'add'){
+      s.techLeadCount = (s.techLeadCount || 0) + 1;
+    } else {
+      s.techLeadCount = Math.max(0, (s.techLeadCount || 0) - 1);
+    }
+    renderRoster();
+    if(hallModal.classList.contains('visible')) renderHallOfFame();
+  });
+
+  /* ================= Pool / counters ================= */
+  function getPool(){
+    return state.roster.filter(s => s.present && !s.called);
+  }
+  function getEligibleTotal(){
+    return state.roster.filter(s => s.present).length;
+  }
+
+  function updateCounters(){
+    remainingCountEl.textContent = getPool().length;
+    totalCountEl.textContent = getEligibleTotal();
+  }
+
+  function updateSpinAvailability(){
+    const pool = getPool();
+    const noOne = pool.length === 0;
+    spinBtn.disabled = state.spinning || noOne;
+    emptyHint.style.display = noOne ? 'block' : 'none';
+    resetClassBtn.disabled = state.spinning;
+    undoBtn.disabled = state.spinning || state.history.length === 0;
+    classSelect.disabled = state.spinning;
+    removeClassBtn.disabled = state.spinning || CLASS_DATA.length <= 1;
+  }
+
+  /* ================= Clock ================= */
+  const DAY_NAMES = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+  const MONTH_NAMES = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  function tickClock(){
+    const d = new Date();
+    let h = d.getHours();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if(h === 0) h = 12;
+    const mm = String(d.getMinutes()).padStart(2,'0');
+    const dateStr = DAY_NAMES[d.getDay()] + ", " + MONTH_NAMES[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+    clockWidget.textContent = dateStr + "  ·  " + h + ":" + mm + " " + ampm;
+  }
+
+  /* ================= Canvas wheel drawing ================= */
+  function sizeCanvasToDisplay(){
+    const rect = wheelCanvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const size = Math.max(rect.width, rect.height) || 460;
+    wheelCanvas.width = Math.round(size * dpr);
+    wheelCanvas.height = Math.round(size * dpr);
+    const ctx = wheelCanvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return size;
+  }
+
+  function drawWheel(pool){
+    const size = sizeCanvasToDisplay();
+    const ctx = wheelCanvas.getContext('2d');
+    const cx = size/2, cy = size/2, r = size/2 - 4;
+    ctx.clearRect(0,0,size,size);
+
+    const n = pool.length;
+    if(n === 0){
+      ctx.beginPath();
+      ctx.arc(cx,cy,r,0,Math.PI*2);
+      ctx.fillStyle = '#22222f';
+      ctx.fill();
+      ctx.fillStyle = '#5c5c72';
+      ctx.font = "700 16px " + CANVAS_FONT_STACK;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText("No students", cx, cy);
+      return;
+    }
+
+    const anglePer = 360 / n;
+    const maxChars = n > 16 ? 8 : (n > 10 ? 11 : 16);
+    const fontSize = Math.max(10, Math.min(19, 260 / n));
+
+    pool.forEach((student, i) => {
+      const startDeg = i * anglePer - 90;
+      const endDeg = startDeg + anglePer;
+      const startRad = startDeg * Math.PI / 180;
+      const endRad = endDeg * Math.PI / 180;
+      const colorSet = PALETTE[i % PALETTE.length];
+
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,r,startRad,endRad);
+      ctx.closePath();
+      ctx.fillStyle = colorSet.bg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(18,18,20,0.55)';
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.rotate((startRad + endRad) / 2);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = colorSet.text;
+      ctx.font = "700 " + fontSize + "px " + CANVAS_FONT_STACK;
+      let label = student.name;
+      if(label.length > maxChars) label = label.slice(0, maxChars - 1) + "…";
+      ctx.fillText(label, r - 14, 0);
+      ctx.restore();
+    });
+
+    ctx.beginPath();
+    ctx.arc(cx,cy,r*0.15,0,Math.PI*2);
+    ctx.fillStyle = '#121214';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#ffea00';
+    ctx.stroke();
+  }
+
+  window.addEventListener('resize', () => {
+    if(!state.spinning) drawWheel(getPool());
+  });
+
+  /* ================= Audio (synthesized, no external files) ================= */
+  function ensureAudio(){
+    if(!audioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playClick(){
+    const ctx = ensureAudio();
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = 920;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.18, t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.05);
+  }
+
+  function playFanfare(){
+    const ctx = ensureAudio();
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+    notes.forEach((freq, i) => {
+      const t = ctx.currentTime + i * 0.11;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.34);
+    });
+  }
+
+  function scheduleTicks(rotationDeg, anglePer, duration){
+    tickTimers.forEach(id => clearTimeout(id));
+    tickTimers = [];
+    const N = Math.max(1, Math.round(rotationDeg / anglePer));
+    for(let i = 1; i < N; i++){
+      const frac = i / N;
+      const t = duration * (1 - Math.pow(1 - frac, 1/3));
+      const id = setTimeout(playClick, t);
+      tickTimers.push(id);
+    }
+  }
+
+  /* ================= Spin logic ================= */
+  function spin(){
+    if(state.spinning) return;
+    const pool = getPool();
+    if(pool.length === 0) return;
+
+    ensureAudio();
+    state.spinning = true;
+    updateSpinAvailability();
+
+    const n = pool.length;
+    const anglePer = 360 / n;
+    const idx = Math.floor(Math.random() * n);
+    const chosen = pool[idx];
+    const chosenColor = PALETTE[idx % PALETTE.length].bg;
+    const center = idx * anglePer + anglePer / 2;
+    const extraSpins = 6;
+    const rotation = extraSpins * 360 + ((360 - center) % 360);
+    const duration = 4200;
+
+    wheelRotor.style.transition = 'none';
+    wheelRotor.style.transform = 'rotate(0deg)';
+    void wheelRotor.offsetWidth; // force reflow
+
+    wheelRotor.style.transition = 'transform ' + duration + 'ms cubic-bezier(0.22,1,0.36,1)';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        wheelRotor.style.transform = 'rotate(' + rotation + 'deg)';
+      });
+    });
+
+    scheduleTicks(rotation, anglePer, duration);
+
+    const onEnd = (e) => {
+      if(e.propertyName !== 'transform') return;
+      wheelRotor.removeEventListener('transitionend', onEnd);
+      landOnStudent(chosen, chosenColor);
+    };
+    wheelRotor.addEventListener('transitionend', onEnd);
+  }
+
+  function landOnStudent(chosen, color){
+    pointerEl.classList.remove('pop');
+    void pointerEl.offsetWidth;
+    pointerEl.classList.add('pop');
+    playFanfare();
+
+    winnerCard.style.setProperty('--card-color', color);
+    winnerName.textContent = chosen.name;
+    winnerModal.classList.add('visible');
+
+    state.pendingWinnerName = chosen.name;
+  }
+
+  continueBtn.addEventListener('click', () => {
+    winnerModal.classList.remove('visible');
+    const name = state.pendingWinnerName;
+    const s = state.roster.find(r => r.name === name && !r.called);
+    if(s){
+      s.called = true;
+      state.history.push(name);
+    }
+    state.spinning = false;
+    renderAll();
+
+    if(getPool().length === 0 && getEligibleTotal() > 0){
+      setTimeout(showComplete, 250);
+    }
+  });
+
+  function showComplete(){
+    completeModal.classList.add('visible');
+    launchConfetti();
+  }
+
+  newRoundBtn.addEventListener('click', () => {
+    completeModal.classList.remove('visible');
+    state.roster.forEach(s => { s.called = false; });
+    state.history = [];
+    renderAll();
+  });
+
+  /* ================= Undo / reset ================= */
+  undoBtn.addEventListener('click', () => {
+    if(state.history.length === 0) return;
+    const lastName = state.history.pop();
+    const s = state.roster.find(r => r.name === lastName && r.called);
+    if(s) s.called = false;
+    renderAll();
+  });
+
+  resetClassBtn.addEventListener('click', () => {
+    if(state.roster.length === 0) return;
+    showConfirm(
+      "Reset this class? Everyone becomes eligible again (present status is kept).",
+      () => {
+        state.roster.forEach(s => { s.called = false; });
+        state.history = [];
+        renderAll();
+      }
+    );
+  });
+
+  /* ================= Confetti ================= */
+  function launchConfetti(){
+    const colors = PALETTE.map(p => p.bg);
+    for(let i = 0; i < 36; i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
+      piece.style.animationDelay = (Math.random() * 0.4) + 's';
+      confettiLayer.appendChild(piece);
+      setTimeout(() => piece.remove(), 4500);
+    }
+  }
+
+  /* ================= Hall of Fame ================= */
+  function renderHallOfFame(){
+    hallList.innerHTML = "";
+    const ranked = state.roster
+      .filter(s => (s.techLeadCount || 0) > 0)
+      .sort((a,b) => b.techLeadCount - a.techLeadCount);
+
+    if(ranked.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'hall-empty';
+      empty.textContent = 'No Tech Leaders marked yet — tap ⚡ next to a name to award one.';
+      hallList.appendChild(empty);
+      return;
+    }
+
+    ranked.forEach((s, i) => {
+      const row = document.createElement('li');
+      row.className = 'hall-row' + (i === 0 ? ' rank-1' : i === 1 ? ' rank-2' : i === 2 ? ' rank-3' : '');
+
+      const rank = document.createElement('span');
+      rank.className = 'hall-rank';
+      rank.textContent = '#' + (i + 1);
+
+      const name = document.createElement('span');
+      name.className = 'hall-name';
+      name.textContent = s.name;
+
+      const count = document.createElement('span');
+      count.className = 'hall-count';
+      count.textContent = '⚡ ' + s.techLeadCount;
+
+      row.appendChild(rank);
+      row.appendChild(name);
+      row.appendChild(count);
+      hallList.appendChild(row);
+    });
+  }
+
+  hallOfFameBtn.addEventListener('click', () => {
+    renderHallOfFame();
+    hallModal.classList.add('visible');
+  });
+  closeHallBtn.addEventListener('click', () => {
+    hallModal.classList.remove('visible');
+  });
+
+  /* ================= Master render ================= */
+  function renderAll(){
+    renderRoster();
+    updateCounters();
+    updateSpinAvailability();
+    if(!state.spinning) drawWheel(getPool());
+  }
+
+  spinBtn.addEventListener('click', spin);
+
+  /* ================= Init ================= */
+  populateClassSelect();
+  applyClassLoad(0);
+  tickClock();
+  setInterval(tickClock, 15000);
+
+})();
+</script>
+</body>
+</html>
